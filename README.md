@@ -27,7 +27,7 @@ The narration uses 11 voices. They are the voices I used in my own projects duri
 | `index.html` + `audio/` | My finished page. Download the repository and open `index.html` in a browser |
 | `video/` | The same story as vertical video: a 2 minute cut and the full 5 minutes 40 seconds |
 | `script.json` | Narration text and the voice for each card |
-| `*.py` | The scripts Claude wrote for my run. Reference only |
+| `*.py` | The scripts Claude wrote for my run, with private names removed. Reference only |
 
 The scripts will not run as they are. They read a `stats.json` built from my own logs, which stays private because it holds project names, and two more working files that are not here. The prompt is the way to repeat this, not the scripts.
 
