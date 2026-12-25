@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Claude Wrapped 2026</title>
+<meta name="claude:search" content="Claude Wrapped 2026: a year in review of work with Claude Code, in the style of a music streaming recap. Tap through fifteen full-screen story cards with usage numbers, narrated by eleven voices over a music bed. Bold pixel type on chrome, cream and black cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f3e7;
+    --black: #000000;
+    --ink-cover: #070707;
+    --ink-cream: #050505;
+    --white: #ffffff;
+    --chrome-ground: #c7c7c7;
+    --font-display: 'DotGothic16', monospace;
+    --font-body: 'Arimo', -apple-system, BlinkMacSystemFont, sans-serif;
+    --radius-stage: 18px;
+    --radius-pill: 50px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 400;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Desktop centering shell */
+  .viewport {
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0a0a;
+    padding: 20px;
+  }
+
+  /* Portrait phone story stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    max-width: 410px;
+    height: 100%;
+    max-height: 844px;
+    aspect-ratio: 390 / 844;
+    border-radius: var(--radius-stage);
+    overflow: hidden;
+    background: var(--chrome-ground);
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 520px) {
+    .viewport {
+      padding: 0;
+      background: var(--black);
+    }
+    .stage {
+      max-width: none;
+      max-height: none;
+      width: 100%;
+      height: 100dvh;
+      aspect-ratio: auto;
+      border-radius: 0;
+    }
+  }
+
+  /* Liquid Chrome WebGL / 2D Canvas layer */
+  .chrome-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    background: var(--chrome-ground);
+    transform: scale(1.06);
+    transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .stage.is-loaded .chrome-canvas {
+    transform: scale(1);
+  }
+
+  /* Progress bar row at top */
+  .progress-row {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .progress-seg {
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(7, 7, 7, 0.22);
+    overflow: hidden;
+    transition: background 200ms ease;
+  }
+
+  .stage[data-theme="dark"] .progress-seg {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--ink-cover);
+    transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease;
+  }
+
+  .stage[data-theme="dark"] .progress-fill {
+    background: var(--white);
+  }
+
+  .progress-seg.done .progress-fill,
+  .progress-seg.active .progress-fill {
+    width: 100%;
+  }
+
+  /* Top controls: card index + sound toggle */
+  .top-meta {
+    position: absolute;
+    top: calc(max(14px, env(safe-area-inset-top)) + 14px);
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .card-counter {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    color: var(--ink-cover);
+    opacity: 0.72;
+    transition: color 200ms ease;
+  }
+
+  .stage[data-theme="dark"] .card-counter {
+    color: var(--white);
+  }
+
+  .sound-btn {
+    pointer-events: auto;
+    appearance: none;
+    border: none;
+    background: rgba(0, 0, 0, 0.08);
+    color: var(--ink-cover);
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 140ms ease, background 200ms ease, color 200ms ease;
+  }
+
+  .stage[data-theme="dark"] .sound-btn {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--white);
+  }
+
+  .sound-btn:hover {
+    transform: scale(1.06);
+  }
+  .sound-btn:active {
+    transform: scale(0.94);
+  }
+  .sound-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Tap zones for prev/next */
+  .tap-zones {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+  }
+  .tap-prev {
+    width: 32%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .tap-next {
+    width: 68%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  /* Cards container */
+  .cards {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+  }
+
+  .card {
+    position: absolute;
+    inset: 0;
+    padding: calc(max(14px, env(safe-area-inset-top)) + 54px) 24px calc(max(16px, env(safe-area-inset-bottom)) + 20px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 260ms ease, visibility 260ms ease;
+  }
+
+  .card.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .card--chrome {
+    background: transparent;
+    color: var(--ink-cover);
+  }
+
+  .card--cream {
+    background: var(--cream);
+    color: var(--ink-cream);
+  }
+
+  .card--black {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  /* Card body area */
+  .card-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .card-main--cover {
+    justify-content: space-between;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  /* Typography */
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(54px, 15vw, 72px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .display-lg {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(44px, 12vw, 58px);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+
+  .display-md {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(32px, 9vw, 42px);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .statement {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: clamp(28px, 7.6vw, 36px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+
+  .subline {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  .kicker {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 12px;
+  }
+
+  /* Masked line reveal */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+  }
+  .line-inner {
+    display: block;
+    transform: translateY(105%);
+    transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card.is-active .line-inner {
+    transform: translateY(0);
+  }
+  .card.is-active .line-mask:nth-child(2) .line-inner {
+    transition-delay: 110ms;
+  }
+  .card.is-active .line-mask:nth-child(3) .line-inner {
+    transition-delay: 220ms;
+  }
+
+  /* Fade-up beat */
+  .beat {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 420ms ease, transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card.is-active .beat {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .card.is-active .beat-1 { transition-delay: 140ms; }
+  .card.is-active .beat-2 { transition-delay: 280ms; }
+  .card.is-active .beat-3 { transition-delay: 420ms; }
+  .card.is-active .beat-4 { transition-delay: 560ms; }
+
+  /* Pill button */
+  .pill-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    pointer-events: auto;
+    z-index: 25;
+  }
+
+  .pill-btn {
+    appearance: none;
+    border: none;
+    background: var(--black);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 15px;
+    line-height: 18px;
+    padding: 14px 26px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transform: scale(0.92);
+    opacity: 0;
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease;
+  }
+
+  .card.is-active .pill-btn {
+    transform: scale(1);
+    opacity: 1;
+    transition-delay: 380ms;
+  }
+
+  .pill-btn:hover {
+    transform: scale(1.04) !important;
+    transition-delay: 0ms !important;
+  }
+  .pill-btn:active {
+    transform: scale(0.96) !important;
+    transition-delay: 0ms !important;
+  }
+  .pill-btn:focus-visible {
+    outline: 2px solid var(--ink-cover);
+    outline-offset: 3px;
+  }
+
+  /* Hand-drawn click pointer (#1 Vector) */
+  .pointer-svg {
+    position: absolute;
+    right: -18px;
+    bottom: -24px;
+    width: 28px;
+    height: 36px;
+    transform: translate(18px, -18px) rotate(7deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card.is-active .pointer-svg {
+    animation: pointerArriveClick 1100ms cubic-bezier(0.16, 1, 0.3, 1) 650ms forwards;
+  }
+
+  @keyframes pointerArriveClick {
+    0% { opacity: 0; transform: translate(20px, -20px) rotate(7deg) scale(1); }
+    45% { opacity: 1; transform: translate(0, 0) rotate(7deg) scale(1); }
+    65% { opacity: 1; transform: translate(0, 0) rotate(7deg) scale(1); }
+    80% { opacity: 1; transform: translate(-2px, 2px) rotate(7deg) scale(0.88); }
+    100% { opacity: 1; transform: translate(0, 0) rotate(7deg) scale(1); }
+  }
+
+  /* Narrator subtitle at bottom */
+  .narrator {
+    position: relative;
+    z-index: 20;
+    padding-top: 14px;
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-align: center;
+    opacity: 0.78;
+    min-height: 46px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .card--chrome .narrator {
+    color: var(--ink-cover);
+    opacity: 0.88;
+  }
+
+  /* Stat grids & data visuals */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .stat-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .stat-cell {
+    padding: 14px 12px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .card--black .stat-cell {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .stat-val {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    margin-top: 6px;
+    opacity: 0.68;
+    line-height: 1.25;
+  }
+
+  /* Card 2: 266-day dot matrix */
+  .day-matrix {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(38, 1fr);
+    gap: 2px;
+  }
+  .day-dot {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: rgba(5, 5, 5, 0.14);
+  }
+  .day-dot.active {
+    background: var(--ink-cream);
+  }
+  .day-dot.streak {
+    background: var(--ink-cream);
+    border-radius: 50%;
+  }
+
+  /* Card 3: 24-hour bar chart */
+  .chart-24 {
+    margin-top: 26px;
+  }
+  .chart-bars {
+    display: grid;
+    grid-template-columns: repeat(24, 1fr);
+    align-items: end;
+    gap: 3px;
+    height: 148px;
+    padding-bottom: 6px;
+  }
+  .bar-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+  }
+  .bar-rect {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.42);
+    border-radius: 2px 2px 0 0;
+    transform-origin: bottom;
+    transform: scaleY(0);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .card.is-active .bar-rect {
+    transform: scaleY(1);
+  }
+  .bar-rect.peak {
+    background: var(--white);
+  }
+  .bar-rect.empty {
+    background: transparent;
+    height: 2px !important;
+    border-bottom: 1px dashed rgba(255, 255, 255, 0.35);
+  }
+  .chart-axis {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: 11px;
+    opacity: 0.65;
+    margin-top: 6px;
+  }
+  .empty-callout {
+    margin-top: 12px;
+    font-size: 13px;
+    opacity: 0.72;
+  }
+
+  /* Card 4: 95% cache bar */
+  .cache-bar-wrap {
+    margin-top: 28px;
+  }
+  .cache-bar {
+    width: 100%;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(5, 5, 5, 0.12);
+    overflow: hidden;
+    display: flex;
+  }
+  .cache-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--black);
+    transition: width 700ms cubic-bezier(0.16, 1, 0.3, 1) 260ms;
+  }
+  .card.is-active .cache-fill {
+    width: 95%;
+  }
+  .cache-legend {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+
+  /* Card 5: Top 5 tools */
+  .rank-list {
+    margin-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rank-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .rank-item.top {
+    background: var(--white);
+    color: var(--black);
+  }
+  .rank-left {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .rank-num {
+    font-family: var(--font-display);
+    font-size: 14px;
+    opacity: 0.6;
+  }
+  .rank-name {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+  }
+  .rank-meta {
+    font-family: var(--font-display);
+    font-size: 13px;
+    opacity: 0.72;
+  }
+
+  /* Card 6: Model bars */
+  .model-list {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .model-row-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .model-pct {
+    font-family: var(--font-display);
+  }
+  .model-track {
+    width: 100%;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(5, 5, 5, 0.1);
+    overflow: hidden;
+  }
+  .model-fill {
+    height: 100%;
+    background: var(--black);
+    width: 0%;
+    transition: width 620ms cubic-bezier(0.16, 1, 0.3, 1) 240ms;
+  }
+  .card.is-active .model-fill[data-w="54"] { width: 54%; }
+  .card.is-active .model-fill[data-w="29"] { width: 29%; }
+  .card.is-active .model-fill[data-w="16"] { width: 16%; }
+  .card.is-active .model-fill[data-w="1"] { width: 1.5%; }
+
+  /* Card 7: Agent swarm visual */
+  .swarm-grid {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 3px;
+    height: 54px;
+    align-items: end;
+  }
+  .swarm-col {
+    background: var(--white);
+    border-radius: 2px;
+    opacity: 0.85;
+  }
+
+  /* Card 8: Word comparison */
+  .word-giant {
+    font-family: var(--font-display);
+    font-size: clamp(92px, 28vw, 128px);
+    line-height: 0.88;
+    letter-spacing: -0.05em;
+    margin: 12px 0 6px;
+  }
+
+  /* Card 10: Rate limits / logins */
+  .big-pair {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .pair-item {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .pair-num {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 18vw, 84px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .pair-label {
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+
+  /* Card 11: Final chips */
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .chip {
+    font-family: var(--font-display);
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(7, 7, 7, 0.1);
+    color: var(--ink-cover);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chrome-canvas,
+    .line-inner,
+    .beat,
+    .pill-btn,
+    .bar-rect,
+    .cache-fill,
+    .model-fill {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+    .pointer-svg {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: rotate(7deg) !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="viewport">
+  <main class="stage" id="stage" data-theme="chrome" aria-label="Claude Wrapped 2026 Story">
+    <!-- Live liquid-chrome shader canvas (Cover & Final card) -->
+    <canvas class="chrome-canvas" id="chromeCanvas" role="img" aria-label="Flowing liquid chrome ribbons reflecting cool silver studio light"></canvas>
+
+    <!-- 11-segment progress bar -->
+    <div class="progress-row" id="progressRow" aria-hidden="true">
+      <div class="progress-seg active"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+      <div class="progress-seg"><div class="progress-fill"></div></div>
+    </div>
+
+    <!-- Top meta: slide counter & sound toggle -->
+    <div class="top-meta">
+      <div class="card-counter" id="cardCounter">01 / 15</div>
+      <button class="sound-btn" id="soundBtn" type="button" aria-label="Toggle sound" aria-pressed="false">
+        <svg id="soundIconOff" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tap navigation zones -->
+    <div class="tap-zones" id="tapZones">
+      <div class="tap-prev" id="tapPrev" role="button" aria-label="Previous card"></div>
+      <div class="tap-next" id="tapNext" role="button" aria-label="Next card"></div>
+    </div>
+
+    <!-- 11 Story Cards -->
+    <div class="cards" id="cards">
+
+      <!-- CARD 1: Cover -->
+      <section class="card card--chrome is-active" data-index="0" data-theme="chrome" aria-label="Cover: Claude Wrapped 2026">
+        <div class="card-main card-main--cover">
+          <h1 class="display-xl">
+            <span class="line-mask"><span class="line-inner">Claude</span></span>
+            <span class="line-mask"><span class="line-inner">Wrapped</span></span>
+            <span class="line-mask"><span class="line-inner">2026</span></span>
+          </h1>
+
+          <div class="pill-wrap">
+            <button class="pill-btn" id="startBtn" type="button">Tap to start (sound on)</button>
+            <svg class="pointer-svg" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+              <path d="M4 3L25 18.5L15.5 20.5L19.5 31.5C20 33 19.2 34.6 17.7 35.1C16.2 35.6 14.6 34.8 14.1 33.3L10.1 22.3L4 27.5V3Z" fill="#ffffff" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <p class="statement beat beat-3" style="text-align:center;">What did I build this year?</p>
+        </div>
+        <div class="narrator">Sound on. Fifteen cards, eleven voices.</div>
+      </section>
+
+      <!-- CARD 2: 4 April -->
+      <section class="card card--cream" data-index="1" data-theme="light" aria-label="Your year started on 4 April">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 01 · The Run</div>
+          <h2 class="statement">
+            <span class="line-mask"><span class="line-inner">Your year started</span></span>
+            <span class="line-mask"><span class="line-inner">on 4 April.</span></span>
+          </h2>
+
+          <div class="stat-row beat beat-2">
+            <div class="stat-cell">
+              <div class="stat-val">266</div>
+              <div class="stat-lbl">days total</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">221</div>
+              <div class="stat-lbl">active days</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">34</div>
+              <div class="stat-lbl">day streak</div>
+            </div>
+          </div>
+
+          <div class="day-matrix beat beat-3" id="dayMatrix" aria-hidden="true"></div>
+        </div>
+        <div class="narrator">Your year started on the fourth of April.</div>
+      </section>
+
+      <!-- CARD 3: 11,430 prompts -->
+      <section class="card card--black" data-index="2" data-theme="dark" aria-label="11,430 prompts">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 02 · Cadence</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">11,430</span></span>
+            <span class="line-mask"><span class="line-inner">prompts.</span></span>
+          </h2>
+
+          <div class="stat-row-2 beat beat-2">
+            <div class="stat-cell">
+              <div class="stat-val">09:00</div>
+              <div class="stat-lbl">Peak hour</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">Wed</div>
+              <div class="stat-lbl">Busiest weekday</div>
+            </div>
+          </div>
+
+          <div class="chart-24 beat beat-3">
+            <div class="chart-bars" id="chartBars" aria-label="24-hour prompt activity chart with peak at 09:00 and zero activity at 02:00"></div>
+            <div class="chart-axis">
+              <span>00</span>
+              <span>06</span>
+              <span>12</span>
+              <span>18</span>
+              <span>23</span>
+            </div>
+            <div class="empty-callout">02:00: the only empty bar on the clock.</div>
+          </div>
+        </div>
+        <div class="narrator">You sent 11,430 prompts.</div>
+      </section>
+
+      <!-- CARD 4: tokens, whole year -->
+      <section class="card card--cream" data-index="3" data-theme="light" aria-label="About 85 billion tokens, estimated">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 03 · Volume</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">85 billion</span></span>
+            <span class="line-mask"><span class="line-inner">tokens,</span></span>
+            <span class="line-mask"><span class="line-inner">roughly.</span></span>
+          </h2>
+
+          <div class="cache-bar-wrap beat beat-2">
+            <div class="cache-bar" aria-hidden="true">
+              <div class="cache-fill"></div>
+            </div>
+            <div class="cache-legend">
+              <span>94% of counted tokens were cache reads</span>
+              <span style="font-family:var(--font-display)">94%</span>
+            </div>
+          </div>
+        </div>
+        <p class="stat-lbl beat beat-3" style="margin-top:18px;">4 April to 25 December. Counted from logs: 31.4 billion. Recorded in two usage reviews: 15.3 billion. Estimated for the months whose logs are pruned: 37.8 billion.</p>
+        <div class="narrator">Tokens.</div>
+      </section>
+
+      <!-- The bill -->
+      <section class="card card--black" data-theme="dark" aria-label="The bill: about 60,000 dollars at API list prices">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Intermission · The bill</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">$60,000</span></span>
+            <span class="line-mask"><span class="line-inner">at list price.</span></span>
+          </h2>
+          <div class="stat-row-2 beat beat-2">
+            <div class="stat-cell">
+              <div class="stat-val">$225</div>
+              <div class="stat-lbl">a day, 4 Apr to 25 Dec</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">flat</div>
+              <div class="stat-lbl">what you paid: a subscription</div>
+            </div>
+          </div>
+          <p class="stat-lbl beat beat-3" style="margin-top:18px;">Estimate at API list prices, 4 April to 25 December. Counted from logs: $25,261. Recorded in two usage reviews: $8,356. Estimated for the months with no token log: $26,230.</p>
+        </div>
+        <div class="narrator">Now, the bill.</div>
+      </section>
+
+      <!-- CARD 5: Top tool Bash -->
+      <section class="card card--black" data-index="4" data-theme="dark" aria-label="Top tool Bash">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 04 · Toolkit · every log on record</div>
+          <h2 class="display-md">
+            <span class="line-mask"><span class="line-inner">Top tool: Bash.</span></span>
+            <span class="line-mask"><span class="line-inner">98,695 logged.</span></span>
+          </h2>
+          <p class="subline beat beat-2" style="margin-top:8px;opacity:0.75;">In December, 23,013 of 41,814 began with <span style="font-family:var(--font-display)">cd</span></p>
+
+          <div class="rank-list beat beat-3">
+            <div class="rank-item top">
+              <div class="rank-left"><span class="rank-num">01</span><span class="rank-name">Bash, 3 to 25 Dec</span></div>
+              <span class="rank-meta">41,814</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-left"><span class="rank-num">02</span><span class="rank-name">Bash, 23 Aug to 22 Sep</span></div>
+              <span class="rank-meta">37,646</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-left"><span class="rank-num">03</span><span class="rank-name">Bash, 23 May to 22 Aug</span></div>
+              <span class="rank-meta">19,235</span>
+            </div>
+            <div class="rank-item">
+              <div class="rank-left"><span class="rank-num">04</span><span class="rank-name">Rest of the year</span></div>
+              <span class="rank-meta">no tool log</span>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">Arr.</div>
+      </section>
+
+      <!-- CARD 6: Top models -->
+      <section class="card card--cream" data-index="5" data-theme="light" aria-label="Your top models">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 05 · Brains · 31 billion counted tokens</div>
+          <h2 class="statement">
+            <span class="line-mask"><span class="line-inner">Your top models</span></span>
+          </h2>
+
+          <div class="model-list beat beat-2">
+            <div>
+              <div class="model-row-head"><span>Opus</span><span class="model-pct">54%</span></div>
+              <div class="model-track"><div class="model-fill" data-w="54"></div></div>
+            </div>
+            <div>
+              <div class="model-row-head"><span>Sonnet</span><span class="model-pct">29%</span></div>
+              <div class="model-track"><div class="model-fill" data-w="29"></div></div>
+            </div>
+            <div>
+              <div class="model-row-head"><span>Fable</span><span class="model-pct">16%</span></div>
+              <div class="model-track"><div class="model-fill" data-w="16"></div></div>
+            </div>
+            <div>
+              <div class="model-row-head"><span>Haiku</span><span class="model-pct">0.3%</span></div>
+              <div class="model-track"><div class="model-fill" data-w="1"></div></div>
+            </div>
+          </div>
+
+          <p class="display-md beat beat-3" style="margin-top:28px;font-size:24px;">/model typed 319 times this year.</p>
+        </div>
+        <div class="narrator">Okay, your top models, whole year edition!</div>
+      </section>
+
+      <!-- CARD 7: agents on record -->
+      <section class="card card--black" data-index="6" data-theme="dark" aria-label="2,286 agent launches on record">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 06 · Delegation</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">2,286 agents</span></span>
+            <span class="line-mask"><span class="line-inner">on record,</span></span>
+            <span class="line-mask"><span class="line-inner">at least.</span></span>
+          </h2>
+
+          <div class="stat-row-2 beat beat-2">
+            <div class="stat-cell">
+              <div class="stat-val">120</div>
+              <div class="stat-lbl">/guys typed, all year</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">121</div>
+              <div class="stat-lbl">worktrees, all year</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="narrator">I have 2,286 agent launches on record this year, and that is the floor, because autumn kept no list.</div>
+      </section>
+
+      <!-- CARD 8: go -->
+      <section class="card card--cream" data-index="7" data-theme="light" aria-label="Your shortest order: go">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 07 · Vocabulary</div>
+          <p class="statement beat beat-1">Your shortest order:</p>
+          <div class="word-giant beat beat-2">go</div>
+          <p class="display-md beat beat-2" style="font-size:28px;">in 666 prompts.</p>
+
+          <div class="stat-row-2 beat beat-3">
+            <div class="stat-cell">
+              <div class="stat-val">613</div>
+              <div class="stat-lbl">please</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">6</div>
+              <div class="stat-lbl">thanks</div>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">Your shortest order was go.</div>
+      </section>
+
+      <!-- CARD 9: 56 rules -->
+      <section class="card card--black" data-index="8" data-theme="dark" aria-label="56 rules you taught me">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 08 · Lore</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">56 rules</span></span>
+            <span class="line-mask"><span class="line-inner">you taught me.</span></span>
+          </h2>
+
+          <div class="stat-row-2 beat beat-2" style="margin-top:32px;">
+            <div class="stat-cell">
+              <div class="stat-val">536</div>
+              <div class="stat-lbl">memory notes</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">2,586</div>
+              <div class="stat-lbl">commits</div>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">You corrected me, and I wrote it down.</div>
+      </section>
+
+      <!-- CARD 10: rate limit menu -->
+      <section class="card card--cream" data-index="9" data-theme="light" aria-label="84 rate limit menus and 48 slash logins">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 09 · Friction</div>
+          <div class="big-pair">
+            <div class="pair-item beat beat-1">
+              <span class="pair-num">84</span>
+              <span class="pair-label">rate limit menus.</span>
+            </div>
+            <div class="pair-item beat beat-2">
+              <span class="pair-num">48</span>
+              <span class="pair-label">/login typed.</span>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">Eighty-four times ye opened the rate limit menu, captain.</div>
+      </section>
+
+      <!-- CARD 11: Progress -->
+      <section class="card card--black" data-index="10" data-theme="dark" aria-label="Progress report: 33 to 87 prompts a day">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 10 · Progress, April to November</div>
+          <h2 class="display-lg">
+            <span class="line-mask"><span class="line-inner">33 to 87</span></span>
+            <span class="line-mask"><span class="line-inner">prompts a day.</span></span>
+          </h2>
+          <div class="swarm-grid beat beat-2" id="swarmGrid" aria-hidden="true"></div>
+          <p class="stat-lbl beat beat-2" style="margin-top:8px;">Prompts per active day, April to December</p>
+          <div class="stat-row-2 beat beat-3">
+            <div class="stat-cell">
+              <div class="stat-val">/autopilot</div>
+              <div class="stat-lbl">top command, April</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">/guys</div>
+              <div class="stat-lbl">first typed 20 October</div>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">Now, your progress report.</div>
+      </section>
+
+      <!-- Scorecard -->
+      <section class="card card--cream" data-theme="light" aria-label="Scorecard: effectiveness and efficiency">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Chapter 11 · Scorecard</div>
+          <p class="statement beat beat-1">Effectiveness: work that landed.</p>
+          <div class="stat-row-2 beat beat-2">
+            <div class="stat-cell">
+              <div class="stat-val">1,441</div>
+              <div class="stat-lbl">pull requests merged</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">94%</div>
+              <div class="stat-lbl">of 1,535 opened</div>
+            </div>
+          </div>
+          <p class="statement beat beat-2" style="margin-top:28px;">Efficiency: effort per merged pull request.</p>
+          <div class="stat-row-2 beat beat-3">
+            <div class="stat-cell">
+              <div class="stat-val">41 to 4</div>
+              <div class="stat-lbl">prompts per merged one, Apr to Nov (Aug: 64)</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-val">$42</div>
+              <div class="stat-lbl">list price per merged one, whole year (Dec: $22)</div>
+            </div>
+          </div>
+        </div>
+        <div class="narrator">Two definitions, so nobody argues.</div>
+      </section>
+
+      <!-- CARD 12: Czech cameo -->
+      <section class="card card--cream" data-index="11" data-theme="light" lang="cs" aria-label="Bonus track in Czech">
+        <div class="card-main">
+          <div class="kicker beat beat-1">Bonus track · Česky</div>
+          <h2 class="statement">
+            <span class="line-mask"><span class="line-inner">Matici, koníček by tolik hodin nezabral.</span></span>
+          </h2>
+          <p class="display-md beat beat-2" style="margin-top:28px;font-size:28px;">Veselé Vánoce.</p>
+          <p class="stat-lbl beat beat-3" style="margin-top:18px;" lang="en">Matic, a hobby would not take this many hours. Merry Christmas.</p>
+        </div>
+        <div class="narrator">Matici, koníček by tolik hodin nezabral.</div>
+      </section>
+
+      <!-- CARD 13: Final Personality -->
+      <section class="card card--chrome" data-index="12" data-theme="chrome" aria-label="Personality: The 9 a.m. Conductor">
+        <div class="card-main card-main--cover">
+          <div>
+            <div class="kicker beat beat-1">Your 2026 Personality</div>
+            <h2 class="display-xl">
+              <span class="line-mask"><span class="line-inner">The</span></span>
+              <span class="line-mask"><span class="line-inner">9 a.m.</span></span>
+              <span class="line-mask"><span class="line-inner">Conductor</span></span>
+            </h2>
+            <div class="chip-row beat beat-2">
+              <span class="chip">11,430 prompts</span>
+              <span class="chip">2,286 agents logged</span>
+              <span class="chip">6 thanks</span>
+            </div>
+          </div>
+
+          <div class="pill-wrap">
+            <button class="pill-btn" id="replayBtn" type="button">Play again</button>
+            <svg class="pointer-svg" viewBox="0 0 30 38" fill="none" aria-hidden="true">
+              <path d="M4 3L25 18.5L15.5 20.5L19.5 31.5C20 33 19.2 34.6 17.7 35.1C16.2 35.6 14.6 34.8 14.1 33.3L10.1 22.3L4 27.5V3Z" fill="#ffffff" stroke="#000000" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div class="narrator">So here is your personality for 2026.</div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const stage = document.getElementById('stage');
+  const cards = Array.from(document.querySelectorAll('.card'));
+  const progressSegs = Array.from(document.querySelectorAll('.progress-seg'));
+  const cardCounter = document.getElementById('cardCounter');
+  const startBtn = document.getElementById('startBtn');
+  const replayBtn = document.getElementById('replayBtn');
+  const tapPrev = document.getElementById('tapPrev');
+  const tapNext = document.getElementById('tapNext');
+  const soundBtn = document.getElementById('soundBtn');
+  const soundIconOff = document.getElementById('soundIconOff');
+  const soundIconOn = document.getElementById('soundIconOn');
+
+  let current = 0;
+  let soundOn = false;
+  let audioCtx = null;
+
+  /* ---------------- Web Audio Synth (Playful Gag-Gift Showreel) ---------------- */
+  const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playNote(freq, dur, type, vol, delay) {
+    if (!soundOn || !audioCtx) return;
+    const t0 = audioCtx.currentTime + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.02);
+  }
+
+  function playCardSound(idx) {
+    if (!soundOn || !audioCtx) return;
+    if (idx === cards.length - 1) {
+      // Final celebratory chord
+      playNote(261.63, 0.55, 'triangle', 0.09, 0);
+      playNote(329.63, 0.55, 'triangle', 0.08, 0.06);
+      playNote(392.00, 0.65, 'triangle', 0.08, 0.12);
+      playNote(523.25, 0.85, 'sine', 0.09, 0.18);
+    } else {
+      const base = SCALE[idx % SCALE.length];
+      playNote(base, 0.18, 'triangle', 0.08, 0);
+      playNote(base * 1.5, 0.12, 'sine', 0.045, 0.05);
+    }
+  }
+
+  function setSound(state) {
+    soundOn = state;
+    if (soundOn) ensureAudio();
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundIconOn.style.display = soundOn ? 'block' : 'none';
+    soundIconOff.style.display = soundOn ? 'none' : 'block';
+  }
+
+  soundBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setSound(!soundOn);
+    if (soundOn) { playCardSound(current); playVoice(current); }
+    else { clearTimeout(advanceTimer); voice.pause(); music.pause(); }
+  });
+
+
+  /* ---------------- Voices and music ---------------- */
+  const CLIPS = [{"id": "cover", "subs": ["Matic.", "It is December.", "I kept count of everything, because somebody had to.", "This is your year with Claude."]}, {"id": "start", "subs": ["Your year started on the fourth of April.", "That is 266 days, and you showed up on 221 of them.", "Your longest streak was 34 days in a row, weekends included.", "Nobody asked you to do that.", "I checked."]}, {"id": "prompts", "subs": ["You sent 11,430 prompts.", "Peak hour, nine in the morning.", "Favourite day, Wednesday.", "You have typed to me in every hour of the day except one.", "Between two and three at night, the count is zero.", "I assume that is when you sleep.", "All of it."]}, {"id": "tokens", "subs": ["Tokens.", "About 85 billion for the year.", "I can still count 31 billion of them.", "The rest I rebuilt from old usage reviews and daily averages, because the autumn logs were deleted on a 14 day timer.", "Of the tokens I can count, 94 percent were me reading my own notes again.", "You are paying for my memory problems."]}, {"id": "bill", "subs": ["Now, the bill.", "At API list prices, April to today comes to about 60,000 dollars.", "That is 225 dollars a day, weekends included.", "Part of it is counted and part is estimated, and the small print says which.", "You paid a flat subscription instead.", "It is the best trade you made all year, and you did not even hedge it."]}, {"id": "tools", "subs": ["Arr.", "Your top tool, in every log I still hold, was Bash.", "I have 98,695 calls on record, and the true count is higher.", "In December alone, 23,013 of them began with cd.", "More than half of that month, captain, was spent walking into rooms.", "In summer, second place went to editing files.", "By December it was your CRM."]}, {"id": "models", "subs": ["Okay, your top models, whole year edition!", "Of every token that still has a name on it, Opus took 54 percent, Sonnet 29, Fable 16.", "Haiku got a third of a percent.", "Somebody check on Haiku.", "And your number one command, all year, was slash model.", "You typed it 319 times.", "Pick one.", "Any one."]}, {"id": "agents", "subs": ["I have 2,286 agent launches on record this year, and that is the floor, because autumn kept no list.", "In December it was about 29 a day.", "You typed slash guys 120 times this year, and the guys came every time.", "You also opened me in 121 different worktrees.", "Some of them still think they have a job."]}, {"id": "words", "subs": ["Your shortest order was go.", "It appears in 666 of your prompts, and I have chosen not to read into that.", "Please appears in 613.", "Lovely manners.", "Although 424 of those were in October, and 382 of them were one template, saying please on your behalf.", "Delegated manners.", "Thanks appears in 6.", "I counted twice, in case I had missed one.", "I had not."]}, {"id": "rules", "subs": ["You corrected me, and I wrote it down.", "Every time.", "There are 56 rules now, among 536 memory notes, and I have made 2,586 commits to your brain.", "My favourite rule is still the one about the long dash.", "I have not used one all day.", "It has been very hard."]}, {"id": "limits", "subs": ["Eighty-four times ye opened the rate limit menu, captain.", "Forty-eight times ye typed slash login.", "And not once did ye take the hint and go outside."]}, {"id": "progress", "subs": ["Now, your progress report.", "In April you sent about 33 prompts on an active day, and your favourite command was autopilot.", "By November it was 87 a day, and your favourite commands were slash model and slash guys.", "You stopped asking one assistant for help and started running a crew.", "One more finding.", "From August to November you said thanks zero times.", "Then once, in December.", "I am calling that a trend."]}, {"id": "scorecard", "subs": ["Two definitions, so nobody argues.", "Effectiveness is work that landed.", "You merged 1,441 pull requests this year, 94 percent of the ones you opened.", "Efficiency is effort per landed pull request.", "In April there were 41 prompts for every merged pull request.", "In November, 4.", "The road between was not straight.", "August was 64, and we do not talk about August.", "The whole year's bill works out to about 42 dollars per merged pull request.", "In December it was 22.", "No human reviewer was harmed, or consulted."]}, {"id": "czech", "subs": ["Matici, koníček by tolik hodin nezabral.", "Veselé Vánoce."]}, {"id": "persona", "subs": ["So here is your personality for 2026.", "You are the nine a.m. conductor.", "You say go, the guys run, and you change the model while they work.", "Same time next year.", "Bring tokens.", "And maybe one more thanks."]}];
+  const music = new Audio('audio/music.mp3');
+  music.loop = true;
+  music.volume = 0.14;
+  const voice = new Audio();
+  let advanceTimer = 0;
+
+  function showSub(idx, i) {
+    const el = cards[idx].querySelector('.narrator');
+    if (el) el.textContent = CLIPS[idx].subs[i];
+  }
+
+  function playVoice(idx) {
+    clearTimeout(advanceTimer);
+    voice.pause();
+    showSub(idx, 0);
+    progressSegs.forEach(function (seg) { seg.firstElementChild.style.width = ''; });
+    if (!soundOn) return;
+    progressSegs[idx].firstElementChild.style.width = '0%';
+    music.play().catch(function (err) { console.error('music blocked', err); });
+    voice.src = 'audio/' + CLIPS[idx].id + '.mp3';
+    voice.play().catch(function (err) { console.error('voice blocked', err); });
+  }
+
+  voice.addEventListener('timeupdate', function () {
+    if (!voice.duration) return;
+    const frac = voice.currentTime / voice.duration;
+    progressSegs[current].firstElementChild.style.width = (frac * 100) + '%';
+    const subs = CLIPS[current].subs;
+    const total = subs.join(' ').length;
+    let acc = 0;
+    for (let i = 0; i < subs.length; i++) {
+      acc += subs[i].length + 1;
+      if (frac * total < acc) { showSub(current, i); break; }
+    }
+  });
+
+  // The tap zones sit above the pill buttons, so pass a tap on a button through to it.
+  document.getElementById('tapZones').addEventListener('click', function (e) {
+    const btn = cards[current].querySelector('.pill-btn');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      e.stopPropagation();
+      btn.click();
+    }
+  }, true);
+
+  voice.addEventListener('ended', function () {
+    if (current < cards.length - 1) advanceTimer = setTimeout(function () { goTo(current + 1); }, 900);
+  });
+
+  /* ---------------- Build Data Visuals ---------------- */
+  // Card 2: 266-day dot matrix (114 compact cells representing 266 days, 221 active, 34-day streak)
+  const dayMatrix = document.getElementById('dayMatrix');
+  if (dayMatrix) {
+    const flags = "11110101111111111111111111111101111110111101111111111111001111110011111111111111111100001011110111111111111011110001111111111101111110001111100111100011110111111001111000111110001111001111100111111111111111111111111111111111101111111111111111111100111101111111111111";
+    for (let i = 0; i < flags.length; i++) {
+      const d = document.createElement('div');
+      d.className = 'day-dot';
+      if (i >= 191 && i < 225) d.classList.add('streak');
+      else if (flags[i] === '1') d.classList.add('active');
+      dayMatrix.appendChild(d);
+    }
+  }
+
+  // Card 3: 24-hour bar chart (peak at 09:00, empty at 02:00)
+  const chartBars = document.getElementById('chartBars');
+  if (chartBars) {
+    const hourly = [7, 1, 0, 5, 7, 9, 14, 39, 95, 100, 86, 84, 74, 83, 76, 84, 75, 68, 72, 68, 69, 63, 51, 21];
+    hourly.forEach(function (val, hr) {
+      const col = document.createElement('div');
+      col.className = 'bar-col';
+      const rect = document.createElement('div');
+      rect.className = 'bar-rect';
+      if (hr === 9) rect.classList.add('peak');
+      if (hr === 2) {
+        rect.classList.add('empty');
+      } else {
+        rect.style.height = val + '%';
+        rect.style.transitionDelay = (120 + hr * 18) + 'ms';
+      }
+      col.appendChild(rect);
+      chartBars.appendChild(col);
+    });
+  }
+
+  // Progress card: prompts per active day, April to December
+  const swarmGrid = document.getElementById('swarmGrid');
+  if (swarmGrid) {
+    const heights = [37, 21, 24, 40, 30, 84, 100, 100, 93];
+    heights.forEach(function (h) {
+      const col = document.createElement('div');
+      col.className = 'swarm-col';
+      col.style.height = h + '%';
+      swarmGrid.appendChild(col);
+    });
+  }
+
+  /* ---------------- Story Navigation ---------------- */
+  function goTo(index, silent) {
+    const nextIdx = Math.max(0, Math.min(cards.length - 1, index));
+    current = nextIdx;
+
+    cards.forEach(function (c, i) {
+      c.classList.toggle('is-active', i === current);
+    });
+
+    progressSegs.forEach(function (seg, i) {
+      seg.classList.toggle('done', i < current);
+      seg.classList.toggle('active', i === current);
+    });
+
+    const theme = cards[current].getAttribute('data-theme') || 'light';
+    stage.setAttribute('data-theme', theme);
+    cardCounter.textContent = String(current + 1).padStart(2, '0') + ' / ' + String(cards.length).padStart(2, '0');
+
+    if (!silent) { playCardSound(current); playVoice(current); }
+  }
+
+  startBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setSound(true);
+    goTo(0);
+  });
+
+  replayBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    goTo(0);
+  });
+
+  tapPrev.addEventListener('click', function () {
+    if (current > 0) goTo(current - 1);
+  });
+
+  tapNext.addEventListener('click', function () {
+    if (current < cards.length - 1) goTo(current + 1);
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+      e.preventDefault();
+      if (current < cards.length - 1) goTo(current + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (current > 0) goTo(current - 1);
+    }
+  });
+
+  // Swipe support
+  let touchStartX = 0;
+  stage.addEventListener('touchstart', function (e) {
+    if (e.touches.length) touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (!e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 48) {
+      if (dx < 0 && current < cards.length - 1) goTo(current + 1);
+      if (dx > 0 && current > 0) goTo(current - 1);
+    }
+  }, { passive: true });
+
+  /* ---------------- Liquid Chrome Shader (WebGL + 2D Fallback) ---------------- */
+  const canvas = document.getElementById('chromeCanvas');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let rafId = 0;
+  let isVisible = true;
+
+  function initChrome() {
+    let gl = null;
+    try {
+      gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' });
+    } catch (err) {
+      gl = null;
+    }
+
+    if (!gl) {
+      initChrome2D();
+      return;
+    }
+
+    const vsSrc = `
+      attribute vec2 a_pos;
+      void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
+    `;
+
+    const fsSrc = `
+      precision mediump float;
+      uniform vec2 u_res;
+      uniform float u_time;
+
+      float wave(vec2 p, float t) {
+        float v = 0.0;
+        v += sin(p.x * 2.4 + t * 0.55 + sin(p.y * 1.9 - t * 0.35)) * 0.52;
+        v += sin(p.y * 3.1 - t * 0.42 + cos(p.x * 2.2 + t * 0.28)) * 0.34;
+        v += cos((p.x + p.y) * 2.8 - t * 0.48) * 0.24;
+        return v;
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / u_res;
+        vec2 p = (uv - 0.5) * vec2(u_res.x / u_res.y, 1.0) * 2.1;
+
+        float t = u_time;
+        float w1 = wave(p, t);
+        float w2 = wave(p + vec2(w1 * 0.55, -w1 * 0.38), t * 0.85);
+        float h = wave(p + vec2(w2 * 0.65, w1 * 0.45), t * 0.7);
+
+        // Compute pseudo-normal for polished liquid silver specular
+        float eps = 0.03;
+        float hx = wave(p + vec2(eps, 0.0) + vec2(w2 * 0.65, w1 * 0.45), t * 0.7);
+        float hy = wave(p + vec2(0.0, eps) + vec2(w2 * 0.65, w1 * 0.45), t * 0.7);
+        vec3 n = normalize(vec3(h - hx, h - hy, 0.085));
+
+        vec3 light1 = normalize(vec3(-0.45, 0.65, 0.62));
+        vec3 light2 = normalize(vec3(0.55, -0.35, 0.75));
+
+        float diff = clamp(dot(n, light1) * 0.5 + 0.5, 0.0, 1.0);
+        float spec1 = pow(clamp(dot(reflect(-light1, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 14.0);
+        float spec2 = pow(clamp(dot(reflect(-light2, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 8.0);
+
+        // Cool studio silver palette with faint warm reflection in folds
+        vec3 valley = vec3(0.56, 0.59, 0.63);
+        vec3 mid = vec3(0.80, 0.81, 0.83);
+        vec3 warm = vec3(0.86, 0.84, 0.80);
+        vec3 crest = vec3(0.99, 0.99, 1.0);
+
+        vec3 col = mix(valley, mid, smoothstep(0.15, 0.85, diff));
+        col = mix(col, warm, smoothstep(0.3, 0.9, spec2) * 0.35);
+        col = mix(col, crest, smoothstep(0.25, 0.95, spec1) * 0.85);
+
+        // Keep upper-left and center calm/light so #070707 ink reads sharply
+        float calm = smoothstep(0.0, 0.85, uv.y) * 0.14;
+        col = clamp(col + calm, 0.52, 0.99);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) return null;
+      return s;
+    }
+
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) { initChrome2D(); return; }
+
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { initChrome2D(); return; }
+
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(canvas.clientWidth * dpr * 0.75));
+      const h = Math.max(1, Math.floor(canvas.clientHeight * dpr * 0.75));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        gl.viewport(0, 0, w, h);
+      }
+    }
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    resize();
+
+    let start = performance.now();
+    function render(now) {
+      if (!isVisible) return;
+      const t = reducedMotion ? 1.2 : (now - start) * 0.00075;
+      gl.uniform2f(uRes, canvas.width, canvas.height);
+      gl.uniform1f(uTime, t);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!reducedMotion) rafId = requestAnimationFrame(render);
+    }
+
+    render(start);
+    document.addEventListener('visibilitychange', function () {
+      isVisible = !document.hidden;
+      if (isVisible && !reducedMotion) rafId = requestAnimationFrame(render);
+      else cancelAnimationFrame(rafId);
+    });
+  }
+
+  function initChrome2D() {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    function draw() {
+      const w = canvas.width = Math.max(1, canvas.clientWidth);
+      const h = canvas.height = Math.max(1, canvas.clientHeight);
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#e8eaed');
+      grad.addColorStop(0.35, '#b8bec6');
+      grad.addColorStop(0.65, '#f4f5f7');
+      grad.addColorStop(1, '#9ca3ad');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+    new ResizeObserver(draw).observe(canvas);
+    draw();
+  }
+
+  initChrome();
+  requestAnimationFrame(function () {
+    stage.classList.add('is-loaded');
+  });
+})();
+</script>
+</body>
+</html>

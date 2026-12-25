@@ -1,0 +1,175 @@
+{
+  "music": {
+    "prompt": "Upbeat instrumental year-in-review recap theme. Funky disco-pop groove, slap bass, bright synth stabs, handclaps, 118 bpm. Confident and playful, like a streaming app year-end recap. Steady energy that loops well, no vocals.",
+    "length_ms": 90000
+  },
+  "cards": [
+    {
+      "id": "cover",
+      "voice": "Adam",
+      "voice_id": "6FiCmD8eY5VyjOdG5Zjk",
+      "narration": "Matic. It is December. I kept count of everything, because somebody had to. This is your year with Claude.",
+      "sources": []
+    },
+    {
+      "id": "start",
+      "voice": "Jessica",
+      "voice_id": "cgSgspJ2msm6clMCkdW9",
+      "narration": "Your year started on the fourth of April. That is 266 days, and you showed up on 221 of them. Your longest streak was 34 days in a row, weekends included. Nobody asked you to do that. I checked.",
+      "sources": [
+        "prompts_first_day",
+        "days_since_first",
+        "active_days",
+        "longest_streak_days"
+      ]
+    },
+    {
+      "id": "prompts",
+      "voice": "Daniel",
+      "voice_id": "onwK4e9ZLuTAKqWW03F9",
+      "narration": "You sent 11,430 prompts. Peak hour, nine in the morning. Favourite day, Wednesday. You have typed to me in every hour of the day except one. Between two and three at night, the count is zero. I assume that is when you sleep. All of it.",
+      "sources": [
+        "prompts",
+        "peak_hour",
+        "weekday",
+        "hours"
+      ],
+      "tts": "You sent eleven thousand, four hundred and thirty prompts. Peak hour, nine in the morning. Favourite day, Wednesday. You have typed to me in every hour of the day except one. Between two and three at night, the count is zero. I assume that is when you sleep. All of it."
+    },
+    {
+      "id": "tokens",
+      "voice": "Bill",
+      "voice_id": "pqHfZKP75CvOlQylNhV4",
+      "narration": "Tokens. About 85 billion for the year. I can still count 31 billion of them. The rest I rebuilt from old usage reviews and daily averages, because the autumn logs were deleted on a 14 day timer. Of the tokens I can count, 94 percent were me reading my own notes again. You are paying for my memory problems.",
+      "sources": [
+        "year.tokens_headline_billion",
+        "tokens_counted_lower_bound",
+        "year.cache_read_share_pct"
+      ],
+      "tts": "Tokens. About eighty-five billion for the year. I can still count thirty-one billion of them. The rest I rebuilt from old usage reviews and daily averages, because the autumn logs were deleted on a fourteen day timer. Of the tokens I can count, 94 percent were me reading my own notes again. You are paying for my memory problems."
+    },
+    {
+      "id": "bill",
+      "voice": "Matilda",
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "narration": "Now, the bill. At API list prices, April to today comes to about 60,000 dollars. That is 225 dollars a day, weekends included. Part of it is counted and part is estimated, and the small print says which. You paid a flat subscription instead. It is the best trade you made all year, and you did not even hedge it.",
+      "tts": "Now, the bill. At API list prices, April to today comes to about sixty thousand dollars. That is 225 dollars a day, weekends included. Part of it is counted and part is estimated, and the small print says which. You paid a flat subscription instead. It is the best trade you made all year, and you did not even hedge it.",
+      "sources": [
+        "year.usd_headline",
+        "year.usd_per_day"
+      ]
+    },
+    {
+      "id": "tools",
+      "voice": "Pirate",
+      "voice_id": "4Vl3K2x290GidNvuaLm7",
+      "narration": "Arr. Your top tool, in every log I still hold, was Bash. I have 98,695 calls on record, and the true count is higher. In December alone, 23,013 of them began with c d. More than half of that month, captain, was spent walking into rooms. In summer, second place went to editing files. By December it was your C R M.",
+      "sources": [
+        "year.bash_logged_total",
+        "bash_top",
+        "year.observer_top_tools_0523_0922",
+        "tools_top"
+      ],
+      "tts": "Arr. Your top tool, in every log I still hold, was Bash. I have ninety-eight thousand, six hundred and ninety-five calls on record, and the true count is higher. In December alone, twenty-three thousand and thirteen of them began with C D. More than half of that month, captain, was spent walking into rooms. In summer, second place went to editing files. By December it was your C R M."
+    },
+    {
+      "id": "models",
+      "voice": "Laura",
+      "voice_id": "FGY2WhTYpPnrIDTdsKH5",
+      "narration": "Okay, your top models, whole year edition! Of every token that still has a name on it, Opus took 54 percent, Sonnet 29, Fable 16. Haiku got a third of a percent. Somebody check on Haiku. And your number one command, all year, was slash model. You typed it 319 times. Pick one. Any one.",
+      "sources": [
+        "year.family_share_pct",
+        "year.haiku_share_pct_1dp",
+        "slash_top"
+      ]
+    },
+    {
+      "id": "agents",
+      "voice": "Charlie",
+      "voice_id": "IKne3meq5aSn9XLyUdCD",
+      "narration": "I have 2,286 agent launches on record this year, and that is the floor, because autumn kept no list. In December it was about 29 a day. You typed slash guys 120 times this year, and the guys came every time. You also opened me in 121 different worktrees. Some of them still think they have a job.",
+      "sources": [
+        "year.agents_logged_total",
+        "agents_spawned",
+        "slash_top",
+        "worktree_project_dirs"
+      ]
+    },
+    {
+      "id": "words",
+      "voice": "Lily",
+      "voice_id": "pFZP5JQG7iQjIQuC4Bku",
+      "narration": "Your shortest order was go. It appears in 666 of your prompts, and I have chosen not to read into that. Please appears in 613. Lovely manners. Although 424 of those were in October, and 382 of them were one template, saying please on your behalf. Delegated manners. Thanks appears in 6. I counted twice, in case I had missed one. I had not.",
+      "sources": [
+        "phrases",
+        "evolution.by_month.2026-10.please"
+      ],
+      "tts": "Your shortest order was go. It appears in six hundred and sixty-six of your prompts, and I have chosen not to read into that. Please appears in six hundred and thirteen. Lovely manners. Although four hundred and twenty-four of those were in October, and three hundred and eighty-two of them were one template, saying please on your behalf. Delegated manners. Thanks appears in six. I counted twice, in case I had missed one. I had not."
+    },
+    {
+      "id": "rules",
+      "voice": "Bill",
+      "voice_id": "pqHfZKP75CvOlQylNhV4",
+      "narration": "You corrected me, and I wrote it down. Every time. There are 56 rules now, among 536 memory notes, and I have made 2,586 commits to your brain. My favourite rule is still the one about the long dash. I have not used one all day. It has been very hard.",
+      "sources": [
+        "feedback_rules",
+        "memory_files",
+        "brain_claude_commits"
+      ],
+      "tts": "You corrected me, and I wrote it down. Every time. There are 56 rules now, among 536 memory notes, and I have made two thousand, five hundred and eighty-six commits to your brain. My favourite rule is still the one about the long dash. I have not used one all day. It has been very hard."
+    },
+    {
+      "id": "limits",
+      "voice": "Pirate",
+      "voice_id": "4Vl3K2x290GidNvuaLm7",
+      "narration": "Eighty-four times ye opened the rate limit menu, captain. Forty-eight times ye typed slash login. And not once did ye take the hint and go outside.",
+      "sources": [
+        "slash_top"
+      ]
+    },
+    {
+      "id": "progress",
+      "voice": "Alice",
+      "voice_id": "Xb7hH8MSUJpSbSDYk0k2",
+      "narration": "Now, your progress report. In April you sent about 33 prompts on an active day, and your favourite command was autopilot. By November it was 87 a day, and your favourite commands were slash model and slash guys. You stopped asking one assistant for help and started running a crew. One more finding. From August to November you said thanks zero times. Then once, in December. I am calling that a trend.",
+      "sources": [
+        "evolution.by_month",
+        "evolution.first_seen"
+      ]
+    },
+    {
+      "id": "scorecard",
+      "voice": "Matilda",
+      "voice_id": "XrExE9yKIg1WjnnlVkGX",
+      "narration": "Two definitions, so nobody argues. Effectiveness is work that landed. You merged 1,441 pull requests this year, 94 percent of the ones you opened. Efficiency is effort per landed pull request. In April there were 41 prompts for every merged pull request. In November, 4. The road between was not straight. August was 64, and we do not talk about August. The whole year's bill works out to about 42 dollars per merged pull request. In December it was 22. No human reviewer was harmed, or consulted.",
+      "tts": "Two definitions, so nobody argues. Effectiveness is work that landed. You merged one thousand, four hundred and forty-one pull requests this year, 94 percent of the ones you opened. Efficiency is effort per landed pull request. In April there were 41 prompts for every merged pull request. In November, 4. The road between was not straight. August was 64, and we do not talk about August. The whole year's bill works out to about 42 dollars per merged pull request. In December it was 22. No human reviewer was harmed, or consulted.",
+      "sources": [
+        "value.prs",
+        "value.merge_rate_pct",
+        "value.prompts_per_merged_pr",
+        "value.usd_per_merged_pr_december",
+        "year.usd_per_merged_pr"
+      ]
+    },
+    {
+      "id": "czech",
+      "voice": "Jan",
+      "voice_id": "KIDKfqJyZ6ASuyzsKfh5",
+      "lang": "cs",
+      "narration": "Matici, koníček by tolik hodin nezabral. Veselé Vánoce.",
+      "caption_en": "Matic, a hobby would not take this many hours. Merry Christmas.",
+      "sources": []
+    },
+    {
+      "id": "persona",
+      "voice": "Adam",
+      "voice_id": "6FiCmD8eY5VyjOdG5Zjk",
+      "narration": "So here is your personality for 2026. You are the nine a.m. conductor. You say go, the guys run, and you change the model while they work. Same time next year. Bring tokens. And maybe one more thanks.",
+      "sources": [
+        "peak_hour",
+        "phrases",
+        "slash_top"
+      ]
+    }
+  ]
+}
